@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leel Store | ليل ستور</title>
+    
+    <!-- Google Fonts for a modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* --- General Settings & Variables --- */
+        :root {
+            --primary-purple: #9b59b6;
+            --light-purple: #a569bd;
+            --accent-cyan: #00ffff;
+            --gold-star: #ffd700;
+            --dark-bg: #0a0a14;
+            --surface-bg: #1a162d;
+            --glow-effect: 0 0 20px rgba(155, 89, 182, 0.7);
+            --glow-effect-cyan: 0 0 25px rgba(0, 255, 255, 0.7);
+            --text-light: #f5f5f5;
+            --text-muted: #b0a8d9;
+            --border-color: #3a334d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* --- Preloader Animation --- */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--dark-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s;
+        }
+        .preloader-logo {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            text-shadow: var(--glow-effect-cyan);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+        body.loaded #preloader {
+            opacity: 0;
+            visibility: hidden;
+        }
+        #page-content {
+            opacity: 0;
+            transform: scale(0.98);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        body.loaded #page-content {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- Animated Particle Background --- */
+        #particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            transition: transform 0.1s linear;
+        }
+
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; padding: 20px 0; }
+
+        /* --- Header & Navigation --- */
+        .main-header {
+            background-color: rgba(13, 12, 29, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 1000; padding: 10px 0;
+        }
+        .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo { font-size: 2rem; font-weight: 900; color: var(--text-light); text-decoration: none; text-shadow: var(--glow-effect-cyan); }
+        .main-nav ul { list-style: none; display: flex; gap: 25px; }
+        .main-nav a { color: var(--text-muted); text-decoration: none; font-size: 1.1rem; font-weight: 700; transition: color 0.3s, text-shadow 0.3s; }
+        .main-nav a:hover, .main-nav a.active { color: var(--accent-cyan); text-shadow: 0 0 10px var(--accent-cyan); }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        .header-actions button, .header-actions a, .header-actions select { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; transition: color 0.3s, transform 0.3s; }
+        .header-actions button:hover, .header-actions a:hover, .header-actions select:hover { color: var(--accent-cyan); transform: scale(1.1); }
+        #currency-switcher { background-color: var(--surface-bg); border: 1px solid var(--border-color); border-radius: 5px; padding: 5px; font-size: 0.9rem; color: var(--text-light); font-family: 'Tajawal', sans-serif; }
+        #currency-switcher option { background-color: var(--surface-bg); color: var(--text-light); }
+        .login-btn { background-color: var(--primary-purple); color: var(--text-light); padding: 8px 18px; text-decoration: none; font-size: 1rem; font-weight: 700; transition: background-color 0.3s, box-shadow 0.3s; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        .login-btn:hover { background-color: var(--light-purple); box-shadow: var(--glow-effect); }
+        .cart-icon { position: relative; }
+        #cart-count { position: absolute; top: -8px; right: -10px; background-color: var(--primary-purple); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.8rem; display: flex; justify-content: center; align-items: center; font-weight: 700; }
+
+        /* --- Ad Slider --- */
+        .slider-container { width: 100%; height: 60vh; position: relative; overflow: hidden; border-bottom: 2px solid var(--primary-purple); }
+        .slide { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s ease-in-out; display: flex; align-items: center; justify-content: center; }
+        .slide.active { opacity: 1; }
+        .slide::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, rgba(13, 12, 29, 0.7), rgba(13, 12, 29, 0.2)); }
+        
+        /* --- Sections & Products --- */
+        .section { padding: 60px 0; }
+        .section-title { text-align: center; font-size: 2.5rem; font-weight: 900; margin-bottom: 40px; position: relative; }
+        .section-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 4px; background: linear-gradient(90deg, var(--primary-purple), var(--accent-cyan)); border-radius: 0; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; }
+        .product-card {
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            z-index: 10;
+            position: relative;
+            cursor: pointer;
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: var(--surface-bg);
+        }
+        .product-card-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0.3;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10, 10, 20, 0.7);
+            transition: background 0.3s;
+            z-index: 2;
+        }
+        .product-card:hover { transform: translateY(-10px) scale(1.03); }
+        .product-card:hover::before { background: rgba(10, 10, 20, 0.5); }
+        .product-card:hover .product-card-bg { opacity: 0.5; transform: scale(1.1); }
+        .product-info {
+            position: relative;
+            z-index: 3;
+            padding: 20px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+        .product-info h3 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin: 0;
+        }
+        
+        /* --- Custom Glow Effects --- */
+        .product-card[data-id="fortnite"]:hover { box-shadow: 0 0 25px #8A2BE2; border-color: #8A2BE2; }
+        .product-card[data-id="genshin"]:hover { box-shadow: 0 0 25px #FFD700; border-color: #FFD700; }
+        .product-card[data-id="cod"]:hover { box-shadow: 0 0 25px #FFA500; border-color: #FFA500; }
+        .product-card[data-id="roblox"]:hover { box-shadow: 0 0 25px #DE0000; border-color: #DE0000; }
+        .product-card[data-id="minecraft"]:hover { box-shadow: 0 0 25px #008000; border-color: #008000; }
+        .product-card[data-id="valorant"]:hover { box-shadow: 0 0 25px #FF4655; border-color: #FF4655; }
+        .product-card[data-id="overwatch"]:hover { box-shadow: 0 0 25px #F99E1A; border-color: #F99E1A; }
+        .product-card[data-id="xbox"]:hover { box-shadow: 0 0 25px #107C10; border-color: #107C10; }
+        .product-card[data-id="crunchyroll"]:hover { box-shadow: 0 0 25px #F47521; border-color: #F47521; }
+        .product-card[data-id="nitro"]:hover { box-shadow: 0 0 25px #5865F2; border-color: #5865F2; }
+        .product-card[data-id="youtube"]:hover { box-shadow: 0 0 25px #FF0000; border-color: #FF0000; }
+        .product-card[data-id="spotify"]:hover { box-shadow: 0 0 25px #1DB954; border-color: #1DB954; }
+        .product-card[data-id="snapchat"]:hover { box-shadow: 0 0 25px #FFFC00; border-color: #FFFC00; }
+        .product-card[data-id="instagram"]:hover { box-shadow: 0 0 25px #e1306c; border-color: #e1306c; }
+        .product-card[data-id="tiktok"]:hover { box-shadow: 0 0 25px #00f2ea, 0 0 30px #ff0050; border-color: #00f2ea; }
+
+        
+        /* --- Page Styles --- */
+        .hidden { display: none !important; }
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; }
+        .back-btn { background: none; border: 1px solid var(--border-color); color: var(--text-muted); font-size: 1rem; padding: 10px 20px; cursor: pointer; transition: all 0.3s; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        .back-btn:hover { background-color: var(--surface-bg); color: var(--text-light); border-color: var(--accent-cyan); }
+        .page-title { font-size: 2.5rem; font-weight: 900; }
+        .page-description { font-size: 1.1rem; color: var(--text-muted); max-width: 800px; margin: 0 auto 40px auto; text-align: center; line-height: 1.7; }
+        
+        /* Offer List Page */
+        .offer-category-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .offers-grid { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        .offer-card { background-color: var(--surface-bg); border: 1px solid var(--border-color); display: flex; align-items: center; padding: 20px; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; position: relative; cursor: pointer; clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); }
+        .offer-card:hover { transform: translateY(-5px); box-shadow: var(--glow-effect-cyan); border-color: var(--accent-cyan); }
+        .offer-image { width: 80px; height: 80px; object-fit: contain; margin-left: 20px; }
+        .offer-details { flex-grow: 1; text-align: right;}
+        .offer-details h4 { font-size: 1.4rem; margin-bottom: 10px; }
+        .price { font-size: 1.5rem; font-weight: 700; color: var(--primary-purple); }
+        
+        /* Offer Detail Page */
+        #offer-detail-page .container { max-width: 900px; }
+        .offer-detail-layout { display: flex; gap: 40px; align-items: flex-start; }
+        .offer-detail-image { width: 300px; height: 300px; object-fit: contain; border: 1px solid var(--border-color); clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); }
+        .offer-detail-info { flex-grow: 1; }
+        #offer-detail-title { font-size: 2.2rem; margin-bottom: 15px; }
+        #offer-detail-price { font-size: 2rem; margin-bottom: 20px; }
+        #offer-detail-description { color: var(--text-muted); line-height: 1.8; margin-bottom: 30px; }
+
+
+        .favorite-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; transition: color 0.3s, transform 0.3s; z-index: 11;}
+        .favorite-btn:hover { transform: scale(1.2); }
+        .favorite-btn.active { color: #e74c3c; }
+
+        /* --- Reviews Section --- */
+        #reviews-section { margin-top: 60px; border-top: 1px solid var(--border-color); padding-top: 40px; }
+        .reviews-summary { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .star-rating .fa-star { color: var(--star-color); }
+        .star-rating .fa-star.empty { color: var(--border-color); }
+        .comment { background-color: var(--dark-bg); padding: 15px; border: 1px solid var(--border-color); margin-bottom: 15px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        .comment-author { font-weight: 700; margin-bottom: 5px; }
+        .comment-form textarea { width: 100%; background-color: var(--surface-bg); border: 1px solid var(--border-color); padding: 15px; color: var(--text-light); font-family: 'Tajawal', sans-serif; resize: vertical; margin-bottom: 10px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        .comment-form button { float: left; }
+
+        /* --- Live Chat Widget --- */
+        #chat-bubble { position: fixed; bottom: 25px; left: 25px; width: 60px; height: 60px; background: linear-gradient(45deg, var(--primary-purple), var(--light-purple)); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; color: white; cursor: pointer; z-index: 1001; box-shadow: var(--glow-effect); transition: transform 0.3s; }
+        #chat-bubble:hover { transform: scale(1.1); }
+        #chat-window { position: fixed; bottom: 100px; left: 25px; width: 350px; height: 450px; background-color: var(--surface-bg); border: 1px solid var(--border-color); z-index: 1000; display: flex; flex-direction: column; overflow: hidden; transform: scale(0); transform-origin: bottom left; transition: transform 0.3s ease-out; clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); }
+        #chat-window.open { transform: scale(1); }
+        .chat-header { padding: 15px; background-color: var(--dark-bg); border-bottom: 1px solid var(--border-color); font-weight: 700; }
+        .chat-body { flex-grow: 1; padding: 15px; overflow-y: auto; }
+        .chat-footer { padding: 10px; border-top: 1px solid var(--border-color); display: flex; }
+        .chat-footer input { flex-grow: 1; background: var(--dark-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 10px; color: white; }
+        .chat-footer button { background: none; border: none; color: var(--primary-purple); font-size: 1.5rem; cursor: pointer; margin-right: 10px; }
+        .message { margin-bottom: 10px; }
+        .message.support { text-align: right; }
+        .message p { display: inline-block; padding: 10px; border-radius: 10px; max-width: 80%; }
+        .message.support p { background-color: var(--primary-purple); }
+        .message.user p { background-color: #333; }
+
+        /* --- Footer --- */
+        .main-footer { background-color: var(--surface-bg); border-top: 1px solid var(--border-color); padding: 40px 0 20px 0; text-align: center; }
+        .footer-content { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px; margin-bottom: 30px; text-align: right; }
+        .footer-section h4 { font-size: 1.4rem; margin-bottom: 15px; color: var(--text-light); }
+        .footer-section ul { list-style: none; }
+        .footer-section ul li { margin-bottom: 10px; }
+        .footer-section a { color: var(--text-muted); }
+        .social-links a {
+            font-size: 1.5rem;
+            margin: 0 10px;
+            color: var(--text-muted);
+            width: 50px;
+            height: 50px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 2px solid transparent; /* No visible border by default */
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+        .social-links a[aria-label="Instagram"]:hover {
+            color: white;
+            background-color: #e1306c;
+            border-color: #e1306c;
+            box-shadow: 0 0 20px #e1306c;
+            transform: scale(1.1);
+        }
+        .social-links a[aria-label="TikTok"]:hover {
+            color: white;
+            background-color: #00f2ea;
+            border-color: #00f2ea;
+            box-shadow: 0 0 20px #00f2ea, 0 0 30px #ff0050;
+            transform: scale(1.1);
+        }
+        .social-links a[aria-label="Discord"]:hover {
+            color: var(--dark-bg);
+            background-color: #ffffff;
+            border-color: #ffffff;
+            box-shadow: 0 0 20px #ffffff;
+            transform: scale(1.1);
+        }
+        .social-links a[aria-label="Email"]:hover {
+            color: var(--dark-bg);
+            background-color: #ffd700;
+            border-color: #ffd700;
+            box-shadow: 0 0 20px #ffd700;
+            transform: scale(1.1);
+        }
+        .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 20px; font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 15px; }
+            .main-nav ul { gap: 15px; }
+            .slide-content h2 { font-size: 2rem; }
+            .footer-content { flex-direction: column; align-items: center; text-align: center; }
+            .social-links a { margin: 0 10px; }
+            .page-title { font-size: 2rem; }
+            #chat-window { width: calc(100vw - 40px); left: 20px; bottom: 90px; }
+            .offer-detail-layout { flex-direction: column; align-items: center; }
+            .offer-detail-image { width: 100%; max-width: 300px; height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="preloader-logo">Leel Store</div>
+    </div>
+
+    <!-- Starry Background Elements -->
+    <div id="particle-container"></div>
+
+    <!-- ======== Header ======== -->
+    <header class="main-header">
+        <div class="container header-content">
+            <a href="#" class="logo">Leel Store</a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#games" class="active">الألعاب</a></li>
+                    <li><a href="#subscriptions">الاشتراكات</a></li>
+                    <li><a href="#social">السوشيال ميديا</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <select id="currency-switcher" aria-label="Currency Switcher">
+                    <option value="USD">USD</option>
+                    <option value="SAR">SAR</option>
+                    <option value="IQD">IQD</option>
+                    <option value="AED">AED</option>
+                    <option value="EUR">EUR</option>
+                    <option value="KWD">KWD</option>
+                </select>
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+                <a href="#" class="cart-icon"><i class="fas fa-shopping-cart"></i> <span id="cart-count">0</span></a>
+                <a href="#" class="login-btn">تسجيل الدخول</a>
+            </div>
+        </div>
+    </header>
+
+    <div id="page-content">
+        <!-- ======== Homepage View ======== -->
+        <div id="homepage">
+            <section class="slider-container">
+                <div class="slide active" style="background-image: url('https://i.pinimg.com/736x/2d/d4/10/2dd410ed1f1bfb8c5340d15121402e65.jpg');"></div>
+                <div class="slide" style="background-image: url('https://i.pinimg.com/736x/e3/bc/0d/e3bc0d837f5e2c1b0b5e8f1155e1a233.jpg');"></div>
+            </section>
+
+            <main>
+                <section id="games" class="section">
+                    <div class="container">
+                        <h2 class="section-title">شحن الألعاب</h2>
+                        <div id="games-grid" class="product-grid"></div>
+                    </div>
+                </section>
+
+                <section id="subscriptions" class="section">
+                    <div class="container">
+                        <h2 class="section-title">الاشتراكات الرقمية</h2>
+                        <div id="subs-grid" class="product-grid"></div>
+                    </div>
+                </section>
+                
+                <section id="social" class="section">
+                    <div class="container">
+                        <h2 class="section-title">خدمات السوشيال ميديا</h2>
+                        <div id="social-grid" class="product-grid"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ======== Category Page View (Offers List) ======== -->
+        <div id="product-page" class="hidden">
+            <div class="container">
+                <div class="page-header">
+                    <h2 class="page-title" id="product-page-title"></h2>
+                    <button class="back-btn" data-target="homepage"><i class="fas fa-arrow-right"></i> العودة</button>
+                </div>
+                <p class="page-description" id="product-page-description"></p>
+                <div id="offers-grid-container">
+                    <!-- Offer categories and grids will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ======== Offer Detail Page View ======== -->
+        <div id="offer-detail-page" class="hidden">
+            <div class="container">
+                 <div class="page-header">
+                    <div></div> <!-- Empty div for spacing -->
+                    <button class="back-btn" data-target="productPage"><i class="fas fa-arrow-right"></i> العودة للعروض</button>
+                </div>
+                <div class="offer-detail-layout">
+                    <img src="" alt="" id="offer-detail-image" class="offer-detail-image">
+                    <div class="offer-detail-info">
+                        <h2 id="offer-detail-title" class="page-title"></h2>
+                        <div id="offer-detail-price" class="price"></div>
+                        <p id="offer-detail-description"></p>
+                        <button class="btn add-to-cart-btn">أضف للسلة</button>
+                    </div>
+                </div>
+                <div id="reviews-section">
+                    <!-- Reviews section remains here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== Live Chat Widget ======== -->
+    <div id="chat-bubble">
+        <i class="fas fa-comment-dots"></i>
+    </div>
+    <div id="chat-window">
+        <div class="chat-header">الدعم المباشر</div>
+        <div class="chat-body">
+            <div class="message support"><p>مرحباً بك في Leel Store! كيف يمكننا مساعدتك اليوم؟</p></div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" placeholder="اكتب رسالتك...">
+            <button><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- ======== Footer ======== -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                 <div class="footer-section">
+                    <h4>عن Leel Store</h4>
+                    <p>متجرك الأول لجميع احتياجاتك الرقمية، من شحن الألعاب إلى الاشتراكات وخدمات التواصل الاجتماعي. نقدم أفضل الأسعار وأسرع خدمة.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="#">من نحن</a></li>
+                        <li><a href="#">سياسة الخصوصية</a></li>
+                        <li><a href="#" id="admin-panel-link">لوحة التحكم</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>تابعنا</h4>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/leel.1x/" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.tiktok.com/@2.0f_" target="_blank" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                        <a href="https://discord.gg/jSb9Yfax4R" target="_blank" aria-label="Discord"><i class="fab fa-discord"></i></a>
+                        <a href="mailto:leelstoreglobal@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Leel Store. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- Data ---
+        const dataStore = {
+            game: {
+                fortnite: { 
+                    name: "شحن فورتنايت", 
+                    image: "https://i.pinimg.com/1200x/fa/64/64/fa6464c7ccca7fe24dab165d51091ec7.jpg", 
+                    description: "احصل على V-Bucks الآن واستخدمها لشراء أحدث الأزياء، الرقصات، والمزيد في عالم فورتنايت. نوفر لك الشحن كهدية مباشرة أو في حسابك بسرية وأمان تام.",
+                    categories: {
+                        "شحن هدايا (Gift)": [
+                            { id: "fn-gift-1", name: "1,000 V-Bucks", price: 5.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "هذه الباقة توفر لك 1000 في-بوكس كهدية مباشرة إلى حساب صديقك. مثالية للمناسبات!" }, 
+                            { id: "fn-gift-2", name: "2,000 V-Bucks", price: 8.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 2000 في-بوكس." },
+                            { id: "fn-gift-3", name: "4,000 V-Bucks", price: 14.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 4000 في-بوكس." },
+                            { id: "fn-gift-4", name: "8,000 V-Bucks", price: 25.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 8000 في-بوكس." }
+                        ],
+                        "شحن في حسابك": [
+                            { id: "fn-acc-1", name: "5,000 V-Bucks", price: 40.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 5000 في-بوكس." },
+                            { id: "fn-acc-2", name: "13,500 V-Bucks", price: 75.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 13500 في-بوكس." },
+                            { id: "fn-acc-3", name: "27,000 V-Bucks", price: 140.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 27000 في-بوكس." },
+                            { id: "fn-acc-4", name: "40,500 V-Bucks", price: 230.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=V-Bucks", description: "وصف خاص بباقة 40500 في-بوكس." }
+                        ]
+                    }
+                },
+                genshin: { 
+                    name: "شحن جنشن إمباكت", 
+                    image: "https://i.pinimg.com/736x/f0/53/bf/f053bfb776da05f78c1f8588b0224dfb.jpg", 
+                    description: "عزز مغامرتك في عالم Teyvat بشحن بلورات Genesis. استخدمها للحصول على شخصيات وأسلحة نادرة، وتسريع تقدمك في اللعبة.",
+                    categories: {
+                        "البلورات": [
+                            { id: "gi-1", name: "980 + 110 Crystals", price: 14.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Crystals", description: "وصف خاص بالبلورات." },
+                            { id: "gi-2", name: "1,980 + 260 Crystals", price: 27.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Crystals", description: "وصف خاص بالبلورات." },
+                            { id: "gi-3", name: "3,280 + 600 Crystals", price: 43.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Crystals", description: "وصف خاص بالبلورات." },
+                            { id: "gi-4", name: "6,480 + 1,600 Crystals", price: 90.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Crystals", description: "وصف خاص بالبلورات." },
+                            { id: "gi-5", name: "9,760 + 2,200 Crystals", price: 130.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Crystals", description: "وصف خاص بالبلورات." },
+                            { id: "gi-6", name: "All Pack Genesis Crystals", price: 160.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Crystals", description: "وصف خاص بالبلورات." }
+                        ],
+                        "باقات خاصة": [
+                            { id: "gi-7", name: "5-Star Character Guarantee", price: 320.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Character", description: "وصف خاص بالبلورات." },
+                            { id: "gi-8", name: "5-Star Weapon Guarantee", price: 290.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Weapon", description: "وصف خاص بالبلورات." }
+                        ]
+                    }
+                },
+                cod: { 
+                    name: "نقاط Call of Duty", 
+                    image: "https://i.pinimg.com/736x/fd/3a/04/fd3a042fd13a44073b0c7dbb0acae458.jpg", 
+                    description: "سيطر على ساحة المعركة! اشحن نقاط COD لشراء Battle Pass، حزم مميزة، والمزيد من المحتوى الحصري في Call of Duty.",
+                    categories: {
+                        "نقاط COD": [
+                            { id: "cod-1", name: "XBOX > 10,000 + 3,000 CP", price: 70.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=CP", description: "وصف خاص بنقاط كود." }
+                        ]
+                    }
+                },
+                roblox: { 
+                    name: "شحن روبلوكس", 
+                    image: "https://i.pinimg.com/736x/b6/f4/2a/b6f42a199afddb797150104841ae31b4.jpg", 
+                    description: "أطلق العنان لإبداعك في عالم Roblox. اشحن Robux الآن لشراء عناصر حصرية وتخصيص شخصيتك وتجربة ملايين الألعاب.",
+                    categories: {
+                        "Robux": [
+                            { id: "rb-1", name: "1,000 RBX", price: 7.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." },
+                            { id: "rb-2", name: "2,100 RBX", price: 13.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." },
+                            { id: "rb-3", name: "5,800 RBX", price: 35.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." },
+                            { id: "rb-4", name: "11,000 RBX", price: 70.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." },
+                            { id: "rb-5", name: "22,500 RBX", price: 124.99, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." },
+                            { id: "rb-6", name: "32,500 RBX", price: 173.99, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." },
+                            { id: "rb-7", name: "50,000 RBX", price: 250.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Robux", description: "وصف خاص بروبوكس." }
+                        ]
+                    }
+                },
+                minecraft: { name: "شحن ماينكرافت", image: "https://i.pinimg.com/736x/68/81/66/68816652dca3e00d4005f2b708e59669.jpg", description: "ابنِ عالمك الخاص! اشحن Minecoins لشراء عوالم جديدة، حزم أشكال، والمزيد من المحتوى الرائع من متجر Minecraft.", categories: { "مفاتيح تفعيل اللعبة": [ { id: "mc-1", name: "Minecraft Java & Bedrock Edition - Key", price: 23.99, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=Minecraft+Key", description: "مفتاح تفعيل نسخة جافا وبيدروك من ماينكرافت على الكمبيوتر. يتم تفعيله على حساب مايكروسوفت الخاص بك." } ] } },
+                valorant: { 
+                    name: "شحن فالورانت", 
+                    image: "https://i.pinimg.com/1200x/76/53/db/7653db8d72937cfeb3a96112d2367dba.jpg", 
+                    description: "أظهر مهاراتك بأسلوب فريد. اشحن نقاط Valorant (VP) لشراء أشكال الأسلحة الحصرية، بطاقات اللاعبين، والمزيد من المحتوى المميز.",
+                    categories: {
+                        "الحسابات التركية (TR)": [
+                            { id: "val-tr-1", name: "Fresh Turkish Account", price: 5.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." },
+                            { id: "val-tr-2", name: "Valorant 4,750 + 600 VP", price: 36.99, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." },
+                            { id: "val-tr-3", name: "Valorant 9,525 + 1,475 VP", price: 70.99, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." }
+                        ],
+                        "الشحن العالمي (Global)": [
+                            { id: "val-gl-1", name: "2,050 Points", price: 20.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." },
+                            { id: "val-gl-2", name: "3,650 Points", price: 33.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." },
+                            { id: "val-gl-3", name: "5,350 Points", price: 47.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." },
+                            { id: "val-gl-4", name: "11,000 Points", price: 80.00, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=VP", description: "وصف خاص بنقاط فالورانت." }
+                        ]
+                    }
+                },
+                overwatch: { name: "شحن أوفرواتش", image: "https://i.pinimg.com/736x/04/da/52/04da52ac992ce62a6c8ce5850b18832b.jpg", description: "انضم إلى المعركة بمظهر جديد! اشحن Overwatch Coins لشراء Battle Pass، الأزياء الأسطورية، والمزيد.", categories: { "Coins": [ { id: "ow-1", name: "1000 Coins", price: 9.99, image: "https://placehold.co/300x300/1a162d/f5f5f5?text=OW+Coins", description: "وصف خاص بعملات أوفرواتش." } ] } }
+            },
+            sub: {
+                xbox: { name: "Xbox Game Pass", image: "https://i.pinimg.com/1200x/5b/f4/43/5bf4437eba229a8a0dd2a53bf7f5d332.jpg", description: "مكتبة ضخمة من الألعاب بانتظارك. احصل على اشتراك Game Pass Ultimate لتلعب مئات الألعاب عالية الجودة على الكونسول والكمبيوتر.", categories: { "اشتراك": [ { id: "xbox-1", name: "Ultimate - 1 Month", price: 14.99, image: "https://placehold.co/300x300/1a162d/27ae60?text=XGP", description: "وصف خاص بالجيم باس." } ] } },
+                crunchyroll: { name: "كرانشي رول", image: "https://i.pinimg.com/1200x/39/26/ca/3926cab98d82ad1c8df05c413d836778.jpg", description: "عالم الأنمي بين يديك. اشترك في Crunchyroll لمشاهدة أحدث حلقات الأنمي بدون إعلانات وبأعلى جودة.", categories: { "اشتراك": [ { id: "cr-1", name: "Crunchyroll Premium Mega Fan 1 Month (Global)", price: 6.00, image: "https://placehold.co/300x300/1a162d/f39c12?text=CR", description: "وصف خاص بكرانشي رول." }, { id: "cr-2", name: "Crunchyroll Premium Mega Fan 12 Months (Global)", price: 40.00, image: "https://placehold.co/300x300/1a162d/f39c12?text=CR", description: "وصف خاص بكرانشي رول." } ] } },
+                nitro: { name: "ديسكورد نيترو", image: "https://i.pinimg.com/736x/2e/f1/59/2ef15999cf82aac2594b2675b2379627.jpg", description: "عزز تجربتك في ديسكورد. احصل على Nitro لاستخدام إيموجيات من أي سيرفر، رفع ملفات بحجم أكبر، والمزيد من الميزات الرائعة.", categories: { "اشتراك": [ { id: "nitro-1", name: "Nitro - 1 Month", price: 9.99, image: "https://placehold.co/300x300/1a162d/7289da?text=Nitro", description: "وصف خاص باشتراك نيترو." } ] } },
+                youtube: { name: "يوتيوب بريميوم", image: "https://i.pinimg.com/736x/48/18/db/4818db154c5f710919e86c0d8717bb3a.jpg", description: "شاهد فيديوهاتك المفضلة بدون انقطاع. اشتراك يوتيوب بريميوم يمنحك مشاهدة بدون إعلانات، تشغيل في الخلفية، وتنزيل الفيديوهات.", categories: { "اشتراك": [ { id: "yt-1", name: "YouTube Premium Subscription 1 Month (Global)", price: 6.00, image: "https://placehold.co/300x300/1a162d/ff0000?text=YT", description: "وصف خاص بيوتيوب بريميوم." } ] } },
+                spotify: { name: "Spotify Premium", image: "https://i.pinimg.com/1200x/ad/83/38/ad8338b29f04cb320b91b47c98c0d47f.jpg", description: "استمع إلى موسيقاك المفضلة بلا حدود. مع Spotify Premium، يمكنك تحميل الأغاني، الاستماع بدون إعلانات، واختيار أي أغنية تريدها.", categories: { "اشتراك": [ { id: "sp-2", name: "Individual - 12 Months", price: 35.00, image: "https://placehold.co/300x300/1a162d/1db954?text=SP", description: "وصف خاص باشتراك سبوتيفاي السنوي." } ] } },
+                snapchat: { name: "سناب شات بلس", image: "https://i.pinimg.com/736x/ef/6e/b3/ef6eb3c903f727ccc9f4b276b9e1bc38.jpg", description: "احصل على ميزات حصرية في سناب شات. مع Snapchat+، يمكنك معرفة من أعاد مشاهدة قصتك، تخصيص أيقونة التطبيق، والمزيد.", categories: { "اشتراك": [ { id: "sc-1", name: "Snapchat+ - 1 Month", price: 3.99, image: "https://placehold.co/300x300/1a162d/fffc00?text=SC", description: "وصف خاص بسناب بلس." } ] } }
+            },
+            social: {
+                instagram: { 
+                    name: "خدمات انستغرام", 
+                    image: "https://i.pinimg.com/1200x/03/5d/13/035d13a4dec05c40e474ef63bd39b844.jpg", 
+                    description: "عزز حضورك على انستغرام. نقدم خدمات لزيادة المتابعين، الإعجابات، والمشاهدات لرفع مستوى حسابك.", 
+                    categories: {
+                        "المتابعون": [
+                            { id: "ig-f1", name: "1,000 Followers", price: 4.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "ig-f2", name: "5,000 Followers", price: 16.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "ig-f3", name: "10,000 Followers", price: 28.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "ig-f4", name: "20,000 Followers", price: 46.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "ig-f5", name: "50,000 Followers", price: 75.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Follow", description: "وصف خاص بخدمة المتابعين." }
+                        ],
+                        "الإعجابات": [
+                            { id: "ig-l1", name: "1,000 Likes", price: 7.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "ig-l2", name: "2,000 Likes", price: 10.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "ig-l3", name: "10,000 Likes", price: 25.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "ig-l4", name: "100,000 Likes", price: 60.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Likes", description: "وصف خاص بخدمة اللايكات." }
+                        ],
+                        "مشاهدات الريلز": [
+                            { id: "ig-r1", name: "1,000 Reel Views", price: 4.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Reels", description: "وصف خاص بمشاهدات الريلز." },
+                            { id: "ig-r2", name: "5,000 Reel Views", price: 10.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Reels", description: "وصف خاص بمشاهدات الريلز." },
+                            { id: "ig-r3", name: "10,000 Reel Views", price: 16.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Reels", description: "وصف خاص بمشاهدات الريلز." },
+                            { id: "ig-r4", name: "25,000 Reel Views", price: 20.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Reels", description: "وصف خاص بمشاهدات الريلز." },
+                            { id: "ig-r5", name: "100,000 Reel Views", price: 40.00, image: "https://placehold.co/300x300/1a162d/e1306c?text=Reels", description: "وصف خاص بمشاهدات الريلز." }
+                        ]
+                    }
+                },
+                tiktok: { 
+                    name: "خدمات تيك توك", 
+                    image: "https://i.pinimg.com/736x/69/ab/53/69ab53e0d7f5e546428d620d54ffec80.jpg", 
+                    description: "هل تريد أن تصبح مشهورًا على تيك توك؟ نقدم خدمات لزيادة المشاهدات والإعجابات لمساعدتك على الانتشار.", 
+                    categories: {
+                        "المشاهدات": [
+                            { id: "tt-v1", name: "1,000 Views", price: 4.00, image: "https://placehold.co/300x300/1a162d/000000?text=Views", description: "وصف خاص بخدمة المشاهدات." },
+                            { id: "tt-v2", name: "10,000 Views", price: 10.00, image: "https://placehold.co/300x300/1a162d/000000?text=Views", description: "وصف خاص بخدمة المشاهدات." },
+                            { id: "tt-v3", name: "100,000 Views", price: 25.00, image: "https://placehold.co/300x300/1a162d/000000?text=Views", description: "وصف خاص بخدمة المشاهدات." },
+                            { id: "tt-v4", name: "1,000,000 Views", price: 50.00, image: "https://placehold.co/300x300/1a162d/000000?text=Views", description: "وصف خاص بخدمة المشاهدات." }
+                        ],
+                        "الإعجابات": [
+                            { id: "tt-l1", name: "1,000 Post Likes", price: 5.00, image: "https://placehold.co/300x300/1a162d/000000?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "tt-l2", name: "2,000 Post Likes", price: 8.00, image: "https://placehold.co/300x300/1a162d/000000?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "tt-l3", name: "5,000 Post Likes", price: 10.00, image: "https://placehold.co/300x300/1a162d/000000?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "tt-l4", name: "10,000 Post Likes", price: 20.00, image: "https://placehold.co/300x300/1a162d/000000?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "tt-l5", name: "100,000 Post Likes", price: 50.00, image: "https://placehold.co/300x300/1a162d/000000?text=Likes", description: "وصف خاص بخدمة اللايكات." },
+                            { id: "tt-l6", name: "1,000,000 Post Likes", price: 100.00, image: "https://placehold.co/300x300/1a162d/000000?text=Likes", description: "وصف خاص بخدمة اللايكات." }
+                        ],
+                        "المتابعون": [
+                            { id: "tt-f1", name: "1,000 Followers", price: 8.00, image: "https://placehold.co/300x300/1a162d/000000?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "tt-f2", name: "2,000 Followers", price: 12.00, image: "https://placehold.co/300x300/1a162d/000000?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "tt-f3", name: "5,000 Followers", price: 20.00, image: "https://placehold.co/300x300/1a162d/000000?text=Follow", description: "وصف خاص بخدمة المتابعين." },
+                            { id: "tt-f4", name: "10,000 Followers", price: 35.00, image: "https://placehold.co/300x300/1a162d/000000?text=Follow", description: "وصف خاص بخدمة المتابعين." }
+                        ],
+                        "التعليقات": [
+                            { id: "tt-c1", name: "1,000 Comments", price: 8.00, image: "https://placehold.co/300x300/1a162d/000000?text=Comment", description: "وصف خاص بخدمة التعليقات." },
+                            { id: "tt-c2", name: "10,000 Comments", price: 35.00, image: "https://placehold.co/300x300/1a162d/000000?text=Comment", description: "وصف خاص بخدمة التعليقات." }
+                        ],
+                        "المشاركات": [
+                            { id: "tt-s1", name: "1,000 Shares", price: 5.00, image: "https://placehold.co/300x300/1a162d/000000?text=Share", description: "وصف خاص بخدمة المشاركات." },
+                            { id: "tt-s2", name: "10,000 Shares", price: 15.00, image: "https://placehold.co/300x300/1a162d/000000?text=Share", description: "وصف خاص بخدمة المشاركات." },
+                            { id: "tt-s3", name: "100,000 Shares", price: 25.00, image: "https://placehold.co/300x300/1a162d/000000?text=Share", description: "وصف خاص بخدمة المشاركات." }
+                        ],
+                        "حفظ المنشور": [
+                            { id: "tt-sv1", name: "1,000 Saves", price: 5.00, image: "https://placehold.co/300x300/1a162d/000000?text=Save", description: "وصف خاص بخدمة الحفظ." },
+                            { id: "tt-sv2", name: "10,000 Saves", price: 15.00, image: "https://placehold.co/300x300/1a162d/000000?text=Save", description: "وصف خاص بخدمة الحفظ." },
+                            { id: "tt-sv3", name: "100,000 Saves", price: 50.00, image: "https://placehold.co/300x300/1a162d/000000?text=Save", description: "وصف خاص بخدمة الحفظ." }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // --- Global State ---
+        let favorites = JSON.parse(localStorage.getItem('leelStoreFavorites')) || [];
+        let isLoggedIn = false; // Simulation
+        let currentPage = 'homepage';
+        let currentCategory = {};
+
+        // --- DOM Elements ---
+        const pages = {
+            homepage: document.getElementById('homepage'),
+            productPage: document.getElementById('product-page'),
+            offerDetailPage: document.getElementById('offer-detail-page')
+        };
+        const backBtns = document.querySelectorAll('.back-btn');
+        const productPageTitle = document.getElementById('product-page-title');
+        const productPageDescription = document.getElementById('product-page-description');
+        const offersGridContainer = document.getElementById('offers-grid-container');
+        const gamesGrid = document.getElementById('games-grid');
+        const subsGrid = document.getElementById('subs-grid');
+        const socialGrid = document.getElementById('social-grid');
+        const submitCommentBtn = document.getElementById('submit-comment');
+        const chatBubble = document.getElementById('chat-bubble');
+        const chatWindow = document.getElementById('chat-window');
+        const adminPanelLink = document.getElementById('admin-panel-link');
+        const particleContainer = document.getElementById('particle-container');
+
+        // --- Functions ---
+        function switchPage(pageId) {
+            currentPage = pageId;
+            for (const id in pages) {
+                if (pages[id]) {
+                    pages[id].classList.add('hidden');
+                }
+            }
+            if (pages[pageId]) {
+                pages[pageId].classList.remove('hidden');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function renderProductCards() {
+            gamesGrid.innerHTML = '';
+            subsGrid.innerHTML = '';
+            socialGrid.innerHTML = '';
+            for (const [id, data] of Object.entries(dataStore.game)) { gamesGrid.innerHTML += `<div class="product-card" data-id="${id}" data-type="game"><img class="product-card-bg" src="${data.image}" alt=""><div class="product-info"><h3>${data.name}</h3></div></div>`; }
+            for (const [id, data] of Object.entries(dataStore.sub)) { subsGrid.innerHTML += `<div class="product-card" data-id="${id}" data-type="sub"><img class="product-card-bg" src="${data.image}" alt=""><div class="product-info"><h3>${data.name}</h3></div></div>`; }
+            for (const [id, data] of Object.entries(dataStore.social)) { socialGrid.innerHTML += `<div class="product-card" data-id="${id}" data-type="social"><img class="product-card-bg" src="${data.image}" alt=""><div class="product-info"><h3>${data.name}</h3></div></div>`; }
+            attachCardListeners();
+        }
+        
+        function attachCardListeners() {
+            document.querySelectorAll('.product-card[data-id]').forEach(card => {
+                card.addEventListener('click', () => navigateToProductPage(card.dataset.id, card.dataset.type));
+            });
+        }
+
+        function navigateToProductPage(id, type) {
+            const data = dataStore[type]?.[id];
+            if (data) {
+                currentCategory = {id, type};
+                productPageTitle.textContent = data.name;
+                productPageDescription.textContent = data.description;
+                offersGridContainer.innerHTML = ''; // Clear previous content
+
+                for(const categoryName in data.categories) {
+                    const categoryOffers = data.categories[categoryName];
+                    
+                    // Add category title
+                    offersGridContainer.innerHTML += `<h3 class="offer-category-title">${categoryName}</h3>`;
+                    
+                    // Create a grid for this category's offers
+                    const categoryGrid = document.createElement('div');
+                    categoryGrid.className = 'offers-grid';
+                    
+                    categoryOffers.forEach(offer => {
+                        categoryGrid.innerHTML += `
+                            <div class="offer-card" data-offer-id="${offer.id}">
+                                <img src="${offer.image}" alt="${offer.name}" class="offer-image">
+                                <div class="offer-details"><h4>${offer.name}</h4><div class="price" data-price-usd="${offer.price}">$${offer.price}</div></div>
+                            </div>`;
+                    });
+                    offersGridContainer.appendChild(categoryGrid);
+                }
+
+                switchPage('productPage');
+                updatePrices(localStorage.getItem('leelStoreCurrency') || 'USD');
+                initializeOfferListListeners();
+            }
+        }
+
+        function initializeOfferListListeners() {
+            document.querySelectorAll('.offer-card[data-offer-id]').forEach(card => {
+                const newCard = card.cloneNode(true);
+                card.parentNode.replaceChild(newCard, card);
+                newCard.addEventListener('click', () => {
+                    navigateToOfferDetailPage(newCard.dataset.offerId, currentCategory.type, currentCategory.id);
+                });
+            });
+        }
+
+        function navigateToOfferDetailPage(offerId, type, categoryId) {
+            const categoryData = dataStore[type]?.[categoryId];
+            let offer = null;
+
+            for(const cat in categoryData.categories) {
+                const found = categoryData.categories[cat].find(o => o.id === offerId);
+                if(found) {
+                    offer = found;
+                    break;
+                }
+            }
+
+            if(offer) {
+                document.getElementById('offer-detail-image').src = offer.image;
+                document.getElementById('offer-detail-title').textContent = offer.name;
+                document.getElementById('offer-detail-price').dataset.priceUsd = offer.price;
+                document.getElementById('offer-detail-description').textContent = offer.description;
+                
+                switchPage('offerDetailPage');
+                updatePrices(localStorage.getItem('leelStoreCurrency') || 'USD');
+            }
+        }
+        
+        function createParticles() {
+            const particleCount = 150;
+            const colors = [getComputedStyle(document.documentElement).getPropertyValue('--primary-purple'), getComputedStyle(document.documentElement).getPropertyValue('--gold-star'), getComputedStyle(document.documentElement).getPropertyValue('--accent-cyan')];
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.dataset.depth = Math.random() * 0.6 + 0.2;
+                particleContainer.appendChild(particle);
+            }
+        }
+
+        function handleMouseMove(event) {
+            const particles = document.querySelectorAll('.particle');
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const mouseX = event.clientX - centerX;
+            const mouseY = event.clientY - centerY;
+
+            particles.forEach(particle => {
+                const depth = parseFloat(particle.dataset.depth);
+                const moveX = (mouseX * depth) / 10;
+                const moveY = (mouseY * depth) / 10;
+                particle.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        }
+
+        // --- Event Listeners & Initial Calls ---
+        backBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.target;
+                if (target === 'productPage') {
+                    navigateToProductPage(currentCategory.id, currentCategory.type);
+                } else {
+                    switchPage(target);
+                }
+            });
+        });
+
+        chatBubble.addEventListener('click', () => chatWindow.classList.toggle('open'));
+        adminPanelLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('هذا الرابط سيؤدي إلى لوحة تحكم الأدمن الآمنة لإدارة المنتجات والأسعار والخصومات.');
+        });
+        
+        document.addEventListener('mousemove', handleMouseMove);
+
+        window.onload = () => {
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+            }, 500); // Short delay for preloader
+        };
+
+        renderProductCards();
+        createParticles();
+
+        // --- Existing Logic (Slider, Cart, Currency) ---
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        function showSlide(index) { slides.forEach(slide => slide.classList.remove('active')); slides[index].classList.add('active'); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % slides.length; showSlide(currentSlide); }
+        if(slides.length > 0) { showSlide(0); setInterval(nextSlide, 6000); }
+
+        const cartCountElement = document.getElementById('cart-count');
+        let cart = JSON.parse(localStorage.getItem('leelStoreCart')) || [];
+        function updateCartCount() { cartCountElement.textContent = cart.length; }
+        function addToCart(product) { cart.push(product); localStorage.setItem('leelStoreCart', JSON.stringify(cart)); updateCartCount(); }
+        updateCartCount();
+
+        const currencySwitcher = document.getElementById('currency-switcher');
+        const exchangeRates = { USD: { rate: 1, symbol: '$', format: (val) => `$${val.toFixed(2)}` }, SAR: { rate: 3.75, symbol: 'SAR', format: (val) => `${(val).toFixed(2)} ر.س` }, IQD: { rate: 1310, symbol: 'IQD', format: (val) => `${Math.round(val).toLocaleString()} د.ع` }, AED: { rate: 3.67, symbol: 'AED', format: (val) => `${(val).toFixed(2)} د.إ` }, EUR: { rate: 0.92, symbol: '€', format: (val) => `€${(val).toFixed(2)}` }, KWD: { rate: 0.31, symbol: 'KWD', format: (val) => `${(val).toFixed(2)} د.ك` } };
+        function updatePrices(currency) {
+            const currencyInfo = exchangeRates[currency];
+            if (!currencyInfo) return;
+            document.querySelectorAll('[data-price-usd]').forEach(el => {
+                const basePriceUSD = parseFloat(el.dataset.priceUsd);
+                const convertedPrice = basePriceUSD * currencyInfo.rate;
+                el.textContent = currencyInfo.format(convertedPrice);
+            });
+        }
+        currencySwitcher.addEventListener('change', (e) => { const selectedCurrency = e.target.value; localStorage.setItem('leelStoreCurrency', selectedCurrency); updatePrices(selectedCurrency); });
+        const savedCurrency = localStorage.getItem('leelStoreCurrency') || 'USD';
+        currencySwitcher.value = savedCurrency;
+        updatePrices(savedCurrency);
+    });
+    </script>
+
+</body>
+</html>
